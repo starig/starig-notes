@@ -45,4 +45,5 @@ class TranslationsHomeEn extends TranslationsHomeRu {
 	// Translations
 	@override String get appbarTitle => 'Notes';
 	@override String get addNote => 'Add note';
+	@override String get createNewNote => 'Create new note';
 }

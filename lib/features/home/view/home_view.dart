@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:starig_notes/config/screen_size.dart';
-import 'package:starig_notes/domain/notes/entities/note_entity.dart';
 import 'package:starig_notes/features/home/bloc/home_cubit.dart';
 import 'package:starig_notes/features/home/view/widgets/note_tile.dart';
+import 'package:starig_notes/features/note_details/note_details.dart';
 import 'package:starig_notes/i18n/generated/strings.g.dart';
 
 class HomeView extends StatefulWidget {
@@ -40,11 +40,7 @@ class _HomeViewState extends State<HomeView> {
                     IconButton(
                       tooltip: context.t.home.addNote,
                       onPressed: () {
-                        final NoteEntity note = NoteEntity(
-                          title: 'New note 1221312312312',
-                          content: 'New note content',
-                        );
-                        context.read<HomeCubit>().addNote(note);
+                        context.read<HomeCubit>().addNote();
                       },
                       icon: Icon(Icons.add),
                     ),
@@ -62,6 +58,20 @@ class _HomeViewState extends State<HomeView> {
                       );
                     },
                     builder: (context, state) {
+                      if (state.notes.isEmpty) {
+                        return SliverToBoxAdapter(
+                          child: Center(
+                            child: TextButton.icon(
+                              onPressed: () {
+                                context.read<HomeCubit>().addNote();
+                              },
+                              icon: Icon(Icons.add),
+                              iconAlignment: .end,
+                              label: Text(context.t.home.createNewNote),
+                            ),
+                          ),
+                        );
+                      }
                       return SliverAnimatedList(
                         key: sliverAnimatedListKey,
                         initialItemCount: state.notes.length,
@@ -89,7 +99,9 @@ class _HomeViewState extends State<HomeView> {
                                       padding: const EdgeInsets.symmetric(vertical: 4),
                                       child: NoteTile(
                                         note: note,
-                                        onTap: () {},
+                                        onTap: () {
+                                          context.read<HomeCubit>().selectNote(note);
+                                        },
                                       ),
                                     ),
                                     if (index != state.notes.length - 1) Divider(),
@@ -107,14 +119,15 @@ class _HomeViewState extends State<HomeView> {
             ),
           ),
           if (!isSmallScreen)
-            Expanded(
-              child: Padding(
-                padding: .symmetric(horizontal: 12, vertical: 12),
-                child: TextField(
-                  maxLines: null,
-                  decoration: InputDecoration(border: .none),
-                ),
-              ),
+            BlocBuilder<HomeCubit, HomeState>(
+              buildWhen: (previous, current) => current.selectedNote != previous.selectedNote,
+              builder: (context, state) {
+                return Expanded(
+                  child: NoteDetails(
+                    initialNote: state.selectedNote,
+                  ),
+                );
+              },
             ),
         ],
       ),

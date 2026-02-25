@@ -51,4 +51,7 @@ class TranslationsHomeRu {
 
 	/// ru: 'Добавить заметку'
 	String get addNote => 'Добавить заметку';
+
+	/// ru: 'Создать заметку'
+	String get createNewNote => 'Создать заметку';
 }

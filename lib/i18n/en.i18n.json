@@ -1,6 +1,7 @@
 {
   "home": {
     "appbar_title": "Notes",
-    "add_note": "Add note"
+    "add_note": "Add note",
+    "create_new_note": "Create new note"
   }
 }
